@@ -806,7 +806,7 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
                     send_reminder,
                     "date",
                     run_date=r[5],
-                    args=[r[0], r[1], r[2], r[3], r[4], r[5]],
+                    args=[r[0], r[1], r[2], r[3], r[4], r[6]],
                     id=f"reminder_{r[0]}_{r[4]}",
                     replace_existing=True,
                 )
