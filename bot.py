@@ -820,7 +820,7 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
                 INNER JOIN team t ON dl.team_id = t.id AND t.deleted <> 1 AND t.name <> 'Rezerwa'
                 INNER JOIN driver d ON dl.drivers_id = d.id
                 INNER JOIN discord_user du ON d.discord_user_id = du.id
-                WHERE dl.leagues_id = :league_id AND d.id NOT IN
+                WHERE dl.leagues_id = :league_id AND dl.deleted <> 1 AND d.id NOT IN
                 (SELECT d.id FROM presence p
                 LEFT JOIN event e ON p.event_id = e.id
                 LEFT JOIN driver d ON p.driver_id = d.id
