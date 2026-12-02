@@ -816,7 +816,7 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
 
     async def send_reminder(event_id, event_name, league_id, league_name, hours_before, channel_id):
         with garage_engine.connect() as cnx:
-            not_selected_rows = cnx.execute(text("""SELECT du.id FROM driver_leagues dl
+            not_selected_rows = cnx.execute(text("""SELECT DISTINCT du.id FROM driver_leagues dl
                 INNER JOIN team t ON dl.team_id = t.id AND t.deleted <> 1 AND t.name <> 'Rezerwa'
                 INNER JOIN driver d ON dl.drivers_id = d.id
                 INNER JOIN discord_user du ON d.discord_user_id = du.id
@@ -854,7 +854,8 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
         mentions = " ".join(f"<@{discord_id}>" for (discord_id,) in not_selected_rows)
 
         try:
-            await channel.send(mentions, allowed_mentions=NO_MENTIONS)
+            await channel.send(f"{mentions}, wyścig rozpoczyna się za {hours_text(hours_before)}. Zgłoś obecność lub nieobecność "
+               f"na stronie: {os.getenv('DOMAIN_NAME')}/season/{league_id}/event/{event_id}", allowed_mentions=NO_MENTIONS)
         except Exception:
             log.warning("Przypomnienie: błąd wysyłki na kanał")
 
