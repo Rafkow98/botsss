@@ -831,7 +831,6 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
 
         msg = (f"{event_name} w lidze {league_name} rozpoczyna się za {hours_text(hours_before)}. Zgłoś obecność lub nieobecność "
                f"na stronie: {os.getenv('DOMAIN_NAME')}/season/{league_id}/event/{event_id}")
-        closed_dms = []
 
         for (discord_id,) in not_selected_rows:
             if discord_id is None:
@@ -845,21 +844,19 @@ def run_bot(bot_connection_string, garage_connection_string, token, connect_args
                 log.info("Przypomnienie: nie znaleziono użytkownika %s", discord_id)
             except discord.Forbidden:
                 log.info("Przypomnienie: użytkownik %s ma zamknięte DM-y", discord_id)
-                closed_dms.append(discord_id)
             except discord.HTTPException as e:
                 log.warning("Przypomnienie: błąd wysyłki do %s: %s", discord_id, e)
-                closed_dms.append(discord_id)
 
-        if closed_dms:
-            channel = bot.get_channel(int(channel_id))
-            if channel is None:
-                await bot.fetch_channel(int(channel_id))
+        channel = bot.get_channel(int(channel_id))
+        if channel is None:
+            await bot.fetch_channel(int(channel_id))
 
-            mentions = " ".join(f"<@{discord_id}>" for discord_id in closed_dms)
-            try:
-                await channel.send(mentions, allowed_mentions=NO_MENTIONS)
-            except Exception:
-                log.warning("Przypomnienie: błąd wysyłki na kanał")
+        mentions = " ".join(f"<@{discord_id}>" for (discord_id,) in not_selected_rows)
+
+        try:
+            await channel.send(mentions, allowed_mentions=NO_MENTIONS)
+        except Exception:
+            log.warning("Przypomnienie: błąd wysyłki na kanał")
 
     def hours_text(hours):
         if hours == 1:
